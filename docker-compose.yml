@@ -1,0 +1,95 @@
+services:
+
+  # ── Always running ──────────────────────────────────────
+  homepage:
+    build: ./homepage
+    container_name: auth0-flows-homepage-1
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - flownet
+
+  nginx:
+    image: nginx:alpine
+    container_name: auth0-flows-nginx-1
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - homepage
+    restart: unless-stopped
+    networks:
+      - flownet
+
+  # ── Flow containers (on-demand, homepage starts them) ───
+
+  authorization-code:
+    build: ./authorization-code
+    container_name: auth0-flows-authorization-code-1
+    env_file: .env
+    restart: no
+    networks:
+      - flownet
+    profiles:
+      - flows
+
+  authorization-code-pkce:
+    build: ./authorization-code-pkce
+    container_name: auth0-flows-authorization-code-pkce-1
+    env_file: .env
+    restart: no
+    volumes:
+      - ./authorization-code-pkce:/app
+      - /app/node_modules
+    networks:
+      - flownet
+    profiles:
+      - flows
+
+  client-credentials:
+    build: ./client-credentials
+    container_name: auth0-flows-client-credentials-1
+    env_file: .env
+    restart: no
+    networks:
+      - flownet
+    profiles:
+      - flows
+
+  device-code:
+    build: ./device-code
+    container_name: auth0-flows-device-code-1
+    env_file: .env
+    restart: no
+    networks:
+      - flownet
+    profiles:
+      - flows
+
+  implicit:
+    build: ./implicit
+    container_name: auth0-flows-implicit-1
+    env_file: .env
+    restart: no
+    networks:
+      - flownet
+    profiles:
+      - flows
+
+  refresh-token:
+    build: ./refresh-token
+    container_name: auth0-flows-refresh-token-1
+    env_file: .env
+    restart: no
+    networks:
+      - flownet
+    profiles:
+      - flows
+
+networks:
+  flownet:
+    driver: bridge

@@ -1,0 +1,9 @@
+{
+  "name": "auth0-homepage",
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "express": "^4.18.2",
+    "dockerode": "^4.0.2"
+  }
+}
